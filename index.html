@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Miniature Framer · 3D-Printable Dolls-House Picture Frames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3e9d7;
+    --paper-2:#ece0c9;
+    --ink:#2d2417;
+    --ink-soft:#6b5d47;
+    --wood:#9a5a2b;
+    --wood-dk:#6e3c17;
+    --wood-lt:#c88a4e;
+    --accent:#b5472a;
+    --gold:#caa24a;
+    --line:#d7c6a6;
+    --shadow:rgba(56,38,16,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Instrument Sans',sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 90% at 15% -10%, #fbf4e6 0%, transparent 55%),
+      radial-gradient(130% 110% at 110% 10%, #e7d6b6 0%, transparent 60%),
+      var(--paper);
+    min-height:100%;
+    padding:clamp(14px,3vw,46px);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* paper grain */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* --- the whole app is dressed as a picture frame --- */
+  .frame{
+    position:relative;z-index:1;max-width:1180px;margin:0 auto;
+    background:var(--paper);
+    padding:clamp(10px,1.6vw,20px);
+    border-radius:4px;
+    background-image:linear-gradient(135deg,var(--wood-lt),var(--wood) 35%,var(--wood-dk) 70%,var(--wood));
+    box-shadow:0 30px 70px -30px var(--shadow), inset 0 0 0 2px rgba(255,255,255,.12);
+    animation:rise .9s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
+  .mat{
+    background:var(--paper);
+    border-radius:2px;
+    padding:clamp(20px,3.4vw,46px);
+    box-shadow:inset 0 2px 10px rgba(56,38,16,.18), inset 0 0 0 1px var(--line);
+  }
+
+  header{text-align:center;margin-bottom:clamp(22px,3vw,34px)}
+  .kicker{
+    font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;
+  }
+  h1{
+    font-family:'Fraunces',serif;font-weight:900;
+    font-size:clamp(2.1rem,6vw,3.9rem);line-height:.95;letter-spacing:-.015em;
+    margin:.14em 0 .18em;
+  }
+  h1 em{font-style:italic;font-weight:500;color:var(--wood)}
+  .sub{color:var(--ink-soft);max-width:40ch;margin:0 auto;font-size:.96rem}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(22px,3vw,40px)}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+
+  .panel-title{
+    font-family:'Fraunces',serif;font-weight:600;font-size:1.26rem;
+    display:flex;align-items:center;gap:.55rem;margin-bottom:.1rem;
+  }
+  .panel-title .num{
+    font-size:.72rem;font-family:'Instrument Sans';font-weight:600;
+    background:var(--ink);color:var(--paper);width:1.5rem;height:1.5rem;
+    display:grid;place-items:center;border-radius:50%;letter-spacing:0;
+  }
+  .panel-note{color:var(--ink-soft);font-size:.82rem;margin-bottom:1.1rem}
+
+  fieldset{border:none;margin-bottom:1.6rem}
+
+  .ctrl{margin-bottom:1.05rem}
+  .ctrl .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.32rem}
+  .ctrl label{font-weight:500;font-size:.9rem}
+  .val{font-family:'Fraunces',serif;font-weight:600;font-variant-numeric:tabular-nums}
+  .val span{color:var(--ink-soft);font-size:.74rem;font-family:'Instrument Sans';font-weight:500}
+
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
+    background:linear-gradient(var(--line),var(--line));cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;
+    background:var(--paper);border:2px solid var(--accent);
+    box-shadow:0 2px 6px var(--shadow);transition:transform .12s,background .12s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.14);background:var(--accent)}
+  input[type=range]::-moz-range-thumb{
+    width:18px;height:18px;border-radius:50%;background:var(--paper);
+    border:2px solid var(--accent);box-shadow:0 2px 6px var(--shadow);cursor:pointer;
+  }
+
+  .seg{display:flex;gap:6px}
+  .seg button{
+    flex:1;font-family:inherit;font-size:.82rem;font-weight:500;padding:.5rem .3rem;
+    border:1px solid var(--line);background:transparent;color:var(--ink-soft);
+    border-radius:8px;cursor:pointer;transition:all .15s;
+  }
+  .seg button:hover{border-color:var(--wood);color:var(--ink)}
+  .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+  .toggle{display:flex;align-items:center;gap:.6rem;cursor:pointer;user-select:none}
+  .toggle input{position:absolute;opacity:0}
+  .switch{width:40px;height:22px;border-radius:12px;background:var(--line);position:relative;transition:background .18s;flex:none}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px var(--shadow);transition:transform .18s}
+  .toggle input:checked + .switch{background:var(--accent)}
+  .toggle input:checked + .switch::after{transform:translateX(18px)}
+  .sub-ctrls{margin-top:1rem;padding-left:1rem;border-left:2px solid var(--line);transition:opacity .2s}
+  .sub-ctrls[hidden]{display:none}
+
+  .scale-box{background:var(--paper-2);border:1px dashed var(--wood-lt);border-radius:12px;padding:1rem 1.1rem;margin-top:.4rem}
+  .scale-box h3{font-family:'Fraunces',serif;font-weight:600;font-size:1rem;margin-bottom:.2rem}
+  .scale-box p{font-size:.8rem;color:var(--ink-soft);margin-bottom:.8rem}
+  .scale-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;align-items:end}
+  .scale-fields label{font-size:.72rem;color:var(--ink-soft);display:block;margin-bottom:.2rem}
+  .scale-fields input,.scale-fields select{
+    width:100%;font-family:inherit;font-size:.86rem;padding:.42rem .5rem;
+    border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);
+  }
+  .btn-apply{margin-top:.7rem;width:100%;font-family:inherit;font-weight:500;font-size:.82rem;
+    padding:.5rem;border:1px solid var(--wood);background:transparent;color:var(--wood-dk);
+    border-radius:8px;cursor:pointer;transition:all .15s}
+  .btn-apply:hover{background:var(--wood);color:var(--paper)}
+
+  /* preview side */
+  .stage{display:flex;flex-direction:column;gap:1.3rem}
+  .view{background:var(--paper-2);border-radius:12px;padding:1rem;box-shadow:inset 0 0 0 1px var(--line)}
+  .view h4{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.6rem;font-weight:600}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+
+  .specs{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:.2rem}
+  .spec{background:var(--paper-2);border-radius:10px;padding:.7rem .8rem;box-shadow:inset 0 0 0 1px var(--line)}
+  .spec .k{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .spec .v{font-family:'Fraunces',serif;font-weight:600;font-size:1.2rem;line-height:1.1;margin-top:.15rem}
+  .spec .v span{font-size:.72rem;font-weight:500;font-family:'Instrument Sans';color:var(--ink-soft)}
+
+  .download{
+    width:100%;font-family:'Fraunces',serif;font-weight:600;font-size:1.12rem;
+    padding:.95rem;margin-top:.3rem;border:none;border-radius:12px;cursor:pointer;
+    color:var(--paper);background:linear-gradient(135deg,var(--accent),var(--wood-dk));
+    box-shadow:0 10px 24px -10px var(--accent);transition:transform .12s,box-shadow .12s;
+    display:flex;align-items:center;justify-content:center;gap:.6rem;
+  }
+  .download:hover{transform:translateY(-2px);box-shadow:0 16px 30px -12px var(--accent)}
+  .download:active{transform:translateY(0)}
+  .hint{text-align:center;font-size:.78rem;color:var(--ink-soft);margin-top:.7rem}
+  .hint b{color:var(--wood-dk);font-weight:600}
+
+  footer{text-align:center;margin-top:2rem;font-size:.76rem;color:var(--ink-soft)}
+  footer span{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="frame">
+<div class="mat">
+  <header>
+    <div class="kicker">Workshop of Small Things · 1:12</div>
+    <h1>The Miniature <em>Framer</em></h1>
+    <p class="sub">Design a parametric picture frame for a dolls house and export a ready-to-print STL in seconds.</p>
+  </header>
+
+  <div class="grid">
+    <!-- ============ CONTROLS ============ -->
+    <section>
+      <div class="panel-title"><span class="num">1</span>Dimensions</div>
+      <div class="panel-note">All measurements in millimetres. The <b>opening</b> is the visible picture area.</div>
+
+      <fieldset>
+        <div class="ctrl">
+          <div class="row"><label for="openW">Opening width</label><span class="val"><span id="openWv"></span> mm</span></div>
+          <input type="range" id="openW" min="5" max="120" step="0.5" value="28">
+        </div>
+        <div class="ctrl">
+          <div class="row"><label for="openH">Opening height</label><span class="val"><span id="openHv"></span> mm</span></div>
+          <input type="range" id="openH" min="5" max="120" step="0.5" value="38">
+        </div>
+        <div class="ctrl">
+          <div class="row"><label for="border">Frame border width</label><span class="val"><span id="borderv"></span> mm</span></div>
+          <input type="range" id="border" min="1.5" max="25" step="0.5" value="5">
+        </div>
+        <div class="ctrl">
+          <div class="row"><label for="depth">Frame depth (thickness)</label><span class="val"><span id="depthv"></span> mm</span></div>
+          <input type="range" id="depth" min="1.5" max="14" step="0.5" value="4">
+        </div>
+      </fieldset>
+
+      <div class="panel-title"><span class="num">2</span>Moulding style</div>
+      <div class="panel-note">The cross-section profile of the frame.</div>
+      <fieldset>
+        <div class="seg" id="profile" role="group" aria-label="Moulding profile">
+          <button type="button" data-v="flat" aria-pressed="true">Flat</button>
+          <button type="button" data-v="bevel" aria-pressed="false">Beveled</button>
+          <button type="button" data-v="classic" aria-pressed="false">Stepped</button>
+        </div>
+        <div class="ctrl" id="bevelCtrl" style="margin-top:1rem" hidden>
+          <div class="row"><label for="bevel">Bevel drop</label><span class="val"><span id="bevelv"></span> mm</span></div>
+          <input type="range" id="bevel" min="0.5" max="10" step="0.5" value="2">
+        </div>
+      </fieldset>
+
+      <div class="panel-title"><span class="num">3</span>Picture rebate</div>
+      <div class="panel-note">A recessed lip on the back so a photo &amp; backing sit flush and won't fall through.</div>
+      <fieldset>
+        <label class="toggle">
+          <input type="checkbox" id="rebate" checked>
+          <span class="switch"></span>
+          <span>Add a back rebate to hold the picture</span>
+        </label>
+        <div class="sub-ctrls" id="rebateCtrls">
+          <div class="ctrl">
+            <div class="row"><label for="rebW">Rebate width</label><span class="val"><span id="rebWv"></span> mm</span></div>
+            <input type="range" id="rebW" min="0.5" max="6" step="0.25" value="1.5">
+          </div>
+          <div class="ctrl">
+            <div class="row"><label for="lip">Front lip thickness</label><span class="val"><span id="lipv"></span> mm</span></div>
+            <input type="range" id="lip" min="0.4" max="6" step="0.2" value="1">
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="scale-box">
+        <h3>Scale helper</h3>
+        <p>Enter a real-world picture size; I'll set the opening to miniature scale.</p>
+        <div class="scale-fields">
+          <div><label for="rw">Real width</label><input type="number" id="rw" value="8" min="0" step="0.5"></div>
+          <div><label for="rh">Real height</label><input type="number" id="rh" value="10" min="0" step="0.5"></div>
+          <div><label for="runit">Units</label>
+            <select id="runit"><option value="25.4">inches</option><option value="10">cm</option></select>
+          </div>
+        </div>
+        <div class="scale-fields" style="grid-template-columns:1fr;margin-top:.6rem">
+          <div><label for="ratio">Dolls-house scale</label>
+            <select id="ratio">
+              <option value="12">1:12 — standard</option>
+              <option value="16">1:16</option>
+              <option value="24">1:24 — half scale</option>
+              <option value="48">1:48 — quarter scale</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-apply" id="applyScale" type="button">Apply to opening →</button>
+      </div>
+    </section>
+
+    <!-- ============ PREVIEW ============ -->
+    <section class="stage">
+      <div class="view">
+        <h4>Front view</h4>
+        <svg id="front" viewBox="0 0 400 300" aria-label="Front view of frame"></svg>
+      </div>
+      <div class="view">
+        <h4>Cross-section (as printed, back down)</h4>
+        <svg id="section" viewBox="0 0 400 180" aria-label="Cross-section of frame moulding"></svg>
+      </div>
+
+      <div class="specs">
+        <div class="spec"><div class="k">Outer size</div><div class="v" id="sOuter">—</div></div>
+        <div class="spec"><div class="k">Material vol.</div><div class="v" id="sVol">—</div></div>
+        <div class="spec"><div class="k">~ Filament</div><div class="v" id="sFil">—</div></div>
+      </div>
+
+      <button class="download" id="dl" type="button">↓ Download STL</button>
+      <p class="hint">Print <b>flat on the bed, face up</b>. No supports needed for Flat/Stepped. Glue the picture into the rebate from behind.</p>
+    </section>
+  </div>
+
+  <footer>Everything runs in your browser — nothing is uploaded. Made for tiny walls. <span>✦</span></footer>
+</div>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+
+const els = {
+  openW:$("#openW"), openH:$("#openH"), border:$("#border"), depth:$("#depth"),
+  bevel:$("#bevel"), rebate:$("#rebate"), rebW:$("#rebW"), lip:$("#lip"),
+};
+let profile = "flat";
+
+/* ---------- read current parameters ---------- */
+function readParams(){
+  return {
+    openW:+els.openW.value, openH:+els.openH.value,
+    border:+els.border.value, depth:+els.depth.value,
+    profile,
+    bevel:+els.bevel.value,
+    rebate:els.rebate.checked, rebW:+els.rebW.value, lip:+els.lip.value,
+  };
+}
+
+/* ---------- build the moulding cross-section ----------
+   Points are [h, z]:  h = distance inward from the outer edge (0..border),
+   z = depth above the print bed (0 = back, depth = front face).        */
+function buildProfile(p){
+  const W = p.border, D = p.depth;
+  let front; // outline from outer-back corner, up & across to the inner opening top corner [W, zTop]
+  if(p.profile === "bevel"){
+    const drop = clamp(p.bevel, 0.3, D - 0.6);
+    front = [[0,0],[0,D],[W, D-drop]];
+  } else if(p.profile === "classic"){
+    const s = W*0.45, z2 = D*0.6;
+    front = [[0,0],[0,D],[s,D],[s,z2],[W,z2]];
+  } else { // flat
+    front = [[0,0],[0,D],[W,D]];
+  }
+  const zTop = front[front.length-1][1];
+  const pts = front.slice();
+
+  if(p.rebate){
+    const rebW   = clamp(p.rebW, 0.3, W - 0.6);
+    const zLedge = clamp(zTop - p.lip, 0.4, zTop - 0.3);
+    pts.push([W, zLedge]);        // down the front opening wall to the ledge
+    pts.push([W - rebW, zLedge]); // ledge steps outward (bigger opening at back)
+    pts.push([W - rebW, 0]);      // down the back opening wall
+  } else {
+    pts.push([W, 0]);             // straight inner wall to the back
+  }
+  return ensureCCW(pts);          // loop closes from last point back to [0,0]
+}
+
+function signedArea(pts){
+  let a = 0;
+  for(let i=0;i<pts.length;i++){
+    const [x1,y1] = pts[i], [x2,y2] = pts[(i+1)%pts.length];
+    a += x1*y2 - x2*y1;
+  }
+  return a/2;
+}
+function ensureCCW(pts){ return signedArea(pts) < 0 ? pts.slice().reverse() : pts; }
+
+/* ---------- sweep the profile around a rectangular path (mitred corners) ---------- */
+function buildMesh(p){
+  const prof = buildProfile(p);
+  const outerW = p.openW + 2*p.border;
+  const outerH = p.openH + 2*p.border;
+  // concentric rectangle (4 corners) at radial offset h, height z
+  const rect = (h,z) => {
+    const hw = outerW/2 - h, hh = outerH/2 - h;
+    return [[-hw,-hh,z],[hw,-hh,z],[hw,hh,z],[-hw,hh,z]];
+  };
+  const loops = prof.map(pt => rect(pt[0], pt[1]));
+  const tris = [];
+  const n = loops.length;
+  for(let i=0;i<n;i++){
+    const A = loops[i], B = loops[(i+1)%n];
+    for(let j=0;j<4;j++){
+      const k = (j+1)%4;
+      tris.push([A[j], B[j], B[k]]);
+      tris.push([A[j], B[k], A[k]]);
+    }
+  }
+  return {tris, prof, outerW, outerH};
+}
+
+function triNormal(t){
+  const [a,b,c] = t;
+  const u = [b[0]-a[0], b[1]-a[1], b[2]-a[2]];
+  const v = [c[0]-a[0], c[1]-a[1], c[2]-a[2]];
+  const n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+  const len = Math.hypot(n[0],n[1],n[2]) || 1;
+  return [n[0]/len, n[1]/len, n[2]/len];
+}
+
+/* ---------- binary STL ---------- */
+function encodeSTL(tris){
+  const buf = new ArrayBuffer(84 + tris.length*50);
+  const dv = new DataView(buf);
+  dv.setUint32(80, tris.length, true);
+  let o = 84;
+  for(const t of tris){
+    const nrm = triNormal(t);
+    dv.setFloat32(o,nrm[0],true); dv.setFloat32(o+4,nrm[1],true); dv.setFloat32(o+8,nrm[2],true); o+=12;
+    for(const vtx of t){ dv.setFloat32(o,vtx[0],true); dv.setFloat32(o+4,vtx[1],true); dv.setFloat32(o+8,vtx[2],true); o+=12; }
+    dv.setUint16(o,0,true); o+=2;
+  }
+  return buf;
+}
+
+/* ---------- volume estimate (section area × centroid perimeter) ---------- */
+function estimateVolume(prof, outerW, outerH){
+  const area = Math.abs(signedArea(prof));            // mm² of the moulding cross-section
+  let cx = 0;                                         // centroid h (for perimeter)
+  for(const [h] of prof) cx += h;
+  cx /= prof.length;
+  const perim = 2*((outerW - 2*cx) + (outerH - 2*cx));
+  return area * perim;                                // mm³
+}
+
+/* ---------- rendering ---------- */
+const svgNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs){ const e = document.createElementNS(svgNS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); return e; }
+
+function drawFront(p){
+  const svg = $("#front"); svg.innerHTML = "";
+  const outerW = p.openW + 2*p.border, outerH = p.openH + 2*p.border;
+  const pad = 46;
+  const vw = 400, vh = Math.max(220, Math.min(360, 400 * outerH/outerW));
+  svg.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
+  const sc = Math.min((vw-2*pad)/outerW, (vh-2*pad)/outerH);
+  const W = outerW*sc, H = outerH*sc;
+  const x0 = (vw-W)/2, y0 = (vh-H)/2;
+  const b = p.border*sc;
+
+  // defs: wood gradient
+  const defs = el("defs");
+  const g = el("linearGradient",{id:"wood",x1:0,y1:0,x2:1,y2:1});
+  g.append(el("stop",{offset:0,"stop-color":"#c88a4e"}), el("stop",{offset:.5,"stop-color":"#9a5a2b"}), el("stop",{offset:1,"stop-color":"#6e3c17"}));
+  defs.append(g); svg.append(defs);
+
+  // frame body
+  svg.append(el("rect",{x:x0,y:y0,width:W,height:H,rx:3,fill:"url(#wood)"}));
+  // opening (the hole) - shows the "picture"
+  const ox = x0+b, oy = y0+b, ow = p.openW*sc, oh = p.openH*sc;
+  if(p.rebate){
+    const r = clamp(p.rebW,0.3,p.border-0.6)*sc;
+    svg.append(el("rect",{x:ox-r,y:oy-r,width:ow+2*r,height:oh+2*r,rx:1.5,fill:"#2d2417","fill-opacity":.18})); // back rebate
+  }
+  svg.append(el("rect",{x:ox,y:oy,width:ow,height:oh,rx:1.5,fill:"#f3e9d7"}));
+  svg.append(el("rect",{x:ox,y:oy,width:ow,height:oh,rx:1.5,fill:"none",stroke:"#6e3c17","stroke-opacity":.35}));
+  // tiny "photo" motif
+  const my = oy+oh*.62;
+  svg.append(el("path",{d:`M${ox} ${my} L${ox+ow*.4} ${oy+oh*.4} L${ox+ow*.6} ${my} L${ox+ow*.8} ${oy+oh*.5} L${ox+ow} ${my}`,
+    fill:"none",stroke:"#caa24a","stroke-opacity":.5,"stroke-width":1.5}));
+  svg.append(el("circle",{cx:ox+ow*.72,cy:oy+oh*.28,r:Math.max(3,ow*.07),fill:"#caa24a","fill-opacity":.45}));
+
+  // dimension labels
+  dimLabel(svg, x0+W/2, y0-14, `${outerW.toFixed(1)} mm`);
+  dimLabel(svg, x0-8, y0+H/2, `${outerH.toFixed(1)}`, -90);
+  dimLabel(svg, ox+ow/2, oy+oh/2, `${p.openW}×${p.openH}`, 0, "#6b5d47", 11);
+}
+
+function dimLabel(svg,x,y,txt,rot=0,fill="#6b5d47",size=12){
+  const t = el("text",{x,y,fill,"font-family":"Instrument Sans","font-size":size,"text-anchor":"middle","dominant-baseline":"middle","font-weight":600});
+  if(rot) t.setAttribute("transform",`rotate(${rot} ${x} ${y})`);
+  t.textContent = txt; svg.append(t);
+}
+
+function drawSection(p){
+  const svg = $("#section"); svg.innerHTML = "";
+  const prof = buildProfile(p);
+  const W = p.border, D = p.depth;
+  const vw = 400, vh = 180, pad = 40;
+  // map h -> x (inward to the right), z -> y (front up)
+  const sc = Math.min((vw-2*pad)/Math.max(W,1), (vh-2*pad)/Math.max(D,1)) * 0.92;
+  const drawW = W*sc, drawH = D*sc;
+  const x0 = (vw-drawW)/2, yBase = vh-pad;
+  const X = h => x0 + h*sc;
+  const Y = z => yBase - z*sc;
+
+  const defs = el("defs");
+  const g = el("linearGradient",{id:"wood2",x1:0,y1:0,x2:0,y2:1});
+  g.append(el("stop",{offset:0,"stop-color":"#c88a4e"}), el("stop",{offset:1,"stop-color":"#7c471e"}));
+  defs.append(g); svg.append(defs);
+
+  // print bed
+  svg.append(el("line",{x1:pad*.4,y1:yBase+1,x2:vw-pad*.4,y2:yBase+1,stroke:"#d7c6a6","stroke-width":2}));
+  for(let i=0;i<22;i++){const x=pad*.4+i*((vw-pad*.8)/21);svg.append(el("line",{x1:x,y1:yBase+1,x2:x-5,y2:yBase+7,stroke:"#d7c6a6","stroke-width":1}));}
+
+  // moulding polygon
+  const d = prof.map((pt,i)=>`${i?"L":"M"}${X(pt[0])} ${Y(pt[1])}`).join(" ")+" Z";
+  svg.append(el("path",{d,fill:"url(#wood2)",stroke:"#5c3414","stroke-width":1.2,"stroke-linejoin":"round"}));
+
+  // picture resting in the rebate
+  if(p.rebate){
+    const rebW = clamp(p.rebW,0.3,W-0.6);
+    const zTop = (p.profile==="bevel") ? D-clamp(p.bevel,0.3,D-0.6) : (p.profile==="classic"? D*0.6 : D);
+    const zLedge = clamp(zTop - p.lip, 0.4, zTop-0.3);
+    svg.append(el("rect",{x:X(W-rebW),y:Y(zLedge)-1,width:drawW*0+rebW*sc+6,height:3,fill:"#caa24a"}));
+    dimLabel(svg, X(W-rebW/2)+10, Y(zLedge)-10, "picture", 0, "#b5472a", 9);
+  }
+
+  // axis labels
+  dimLabel(svg, x0+drawW/2, Y(D)-14, "front face", 0, "#6b5d47", 10);
+  dimLabel(svg, X(0)-6, yBase-drawH/2, `${D} mm`, -90, "#6b5d47", 10);
+  dimLabel(svg, x0+drawW/2, yBase+20, `border ${W} mm`, 0, "#6b5d47", 10);
+  dimLabel(svg, X(W)+2, yBase+8, "opening", 0, "#b5472a", 9);
+}
+
+/* ---------- master update ---------- */
+function update(){
+  const p = readParams();
+  // readouts
+  $("#openWv").textContent = p.openW; $("#openHv").textContent = p.openH;
+  $("#borderv").textContent = p.border; $("#depthv").textContent = p.depth;
+  $("#bevelv").textContent = p.bevel; $("#rebWv").textContent = p.rebW; $("#lipv").textContent = p.lip;
+
+  $("#bevelCtrl").hidden = p.profile !== "bevel";
+  $("#rebateCtrls").hidden = !p.rebate;
+
+  drawFront(p); drawSection(p);
+
+  const {prof, outerW, outerH} = buildMesh(p);
+  const vol = estimateVolume(prof, outerW, outerH);          // mm³
+  $("#sOuter").innerHTML = `${outerW.toFixed(1)}<span>×${outerH.toFixed(1)} mm</span>`;
+  $("#sVol").innerHTML = `${(vol/1000).toFixed(2)}<span> cm³</span>`;
+  const filamentLen = vol / 2.405 / 1000;                    // 1.75 mm filament, metres
+  $("#sFil").innerHTML = `${filamentLen.toFixed(1)}<span> m</span>`;
+}
+
+/* ---------- events ---------- */
+Object.values(els).forEach(e => e.addEventListener("input", update));
+$("#profile").addEventListener("click", e => {
+  const btn = e.target.closest("button"); if(!btn) return;
+  profile = btn.dataset.v;
+  [...e.currentTarget.children].forEach(b => b.setAttribute("aria-pressed", b===btn));
+  update();
+});
+
+$("#applyScale").addEventListener("click", () => {
+  const rw = +$("#rw").value, rh = +$("#rh").value;
+  const unit = +$("#runit").value, ratio = +$("#ratio").value;
+  const w = clamp((rw*unit)/ratio, 5, 120), h = clamp((rh*unit)/ratio, 5, 120);
+  els.openW.value = Math.round(w*2)/2;
+  els.openH.value = Math.round(h*2)/2;
+  update();
+});
+
+$("#dl").addEventListener("click", () => {
+  const p = readParams();
+  const {tris} = buildMesh(p);
+  const blob = new Blob([encodeSTL(tris)], {type:"model/stl"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `dollhouse-frame_${p.openW}x${p.openH}_b${p.border}_d${p.depth}_${p.profile}${p.rebate?"-rebate":""}.stl`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+update();
+</script>
+</body>
+</html>
